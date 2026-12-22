@@ -102,7 +102,7 @@ public class WorldBuilder : IWorldBuilder
             return Result.Fail("Modifier data and duration must be finite, with non-negative duration.", 400);
         string[] required = modifier.TypeId switch
         {
-            "decrease" or "increase" => new[] { "value" }, "randomdecrease" or "randomincrease" => new[] { "min", "max" },
+            "decrease" or "increase" or "percentincrease" or "atleast" => new[] { "value" }, "randomdecrease" or "randomincrease" => new[] { "min", "max" },
             "multiplier" => new[] { "multiplier" }, "critical" => new[] { "chance", "multiplier" },
             "splash" => new[] { "range", "percent" }, "preventflat" => new[] { "amount" },
             "preventpercent" or "steal" => new[] { "percent" }, _ => Array.Empty<string>()

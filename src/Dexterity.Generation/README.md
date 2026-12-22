@@ -130,6 +130,9 @@ through normal Dexterity ownership/equipment relations. A multiplier of `2` mean
 twice the contribution; percentage inputs such as `Percent` and `Chance` use
 values from 0 to 100.
 
+`PercentIncrease` and `AtLeast` have no fluent helper. Add them as a
+`ModifierTemplate` with `TypeId` `"percentincrease"` or `"atleast"` and a `value`.
+
 ### A conditional modifier group
 
 ```csharp

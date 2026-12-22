@@ -82,7 +82,7 @@ internal sealed class Game
             Slot(Belt, "Belt"), Slot(Accessory, "Accessory", Ring, Amulet)
         };
         World.Modifiers = new() { new Decrease(), new Increase(), new RandomDecrease(Random), new RandomIncrease(Random),
-            new Multiplier(), new Critical(Random), new Splash(World), new PreventFlat(), new PreventPercent(), new Steal() };
+            new Multiplier(), new Critical(Random), new Splash(World), new PreventFlat(), new PreventPercent(), new Steal(), new PercentIncrease(), new AtLeast() };
         Random.Roll().Returns(0);
         Random.Range(Arg.Any<double>(), Arg.Any<double>()).Returns(call => (call.ArgAt<double>(0) + call.ArgAt<double>(1)) / 2);
 

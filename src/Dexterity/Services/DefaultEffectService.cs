@@ -61,6 +61,8 @@ public class DefaultEffectService : IEffectService
         var holders = EffectRules.Passives(World, ownerId);
         if (instrument != null)
             holders = holders.Concat(EffectRules.Passives(World, instrument.Id));
+        if (phase == Phase.Incoming)
+            holders = holders.Concat(EffectRules.Auras(World, ownerId));
         foreach (var holder in holders.Distinct())
             candidates.AddRange(holder.ModifierData.Select((data, i) => (holder, data, false, i))
                 .Where(x => x.data.Scope == Scope.Passive && x.data.Phase == phase));
@@ -170,12 +172,13 @@ public class DefaultEffectService : IEffectService
             return validation;
         if (new TagService(World).GetTags(result.InstrumentId).Failed(out var tags))
             return EffectRules.Failure(tags);
-        if (Collect(targetId, Phase.Incoming).Failed(out var collected))
-            return EffectRules.Failure(collected);
         try
         {
+            // Game-supplied aura lookup may throw, so collect inside the guarded block.
+            if (Collect(targetId, Phase.Incoming).Failed(out var collected))
+                return EffectRules.Failure(collected);
             // Never write mitigation into input reports or scheduled timed amounts.
-            var resolved = EffectRules.Copy(result);
+            var resolved = EffectRules.Copy(result, result.Items.Select(x => x with { ModifierTypeId = null }));
             foreach (var invocation in collected.Data!)
             {
                 var context = Context(Phase.Incoming, targetId, resolved, invocation.Data, result.SourceId, _trigger);

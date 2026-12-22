@@ -34,7 +34,9 @@ same engine can power very different games.
   per-instance data.
 - **Relations**: inventory, equipment slots, and connected (optionally shared) skills.
 - **Modifiers**: active and passive modifiers for damage, healing, random ranges,
-  multipliers, critical hits, splash damage, flat/percent mitigation and life steal.
+  multipliers, additive percentages, minimum amounts, critical hits, splash damage,
+  flat/percent mitigation and life steal.
+- **Auras**: modifiers from components in range, with the range decided by your game.
 - **Actions**: one-call `Attack` and `Use` that resolve outgoing → incoming → apply
   for every target, with automatic rollback on failure.
 - **Effects and items**: timed effects with `Tick`, consumables and charges,

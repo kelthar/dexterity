@@ -112,6 +112,8 @@ public sealed class DisplayService : IDisplayService
         var (shortText, longText) = data.TypeId switch
         {
             "multiplier" => ($"×{Value("multiplier")}", $"multiply {quantity} by {Value("multiplier")}"),
+            "percentincrease" => ($"+{Value("value")}%", $"increase {quantity} by {Value("value")}%"),
+            "atleast" => ($"at least {Value("value")}", $"raise {quantity} to at least {Value("value")}"),
             "critical" => ($"{Value("chance")}% crit ×{Value("multiplier")}", $"{Value("chance")}% chance to multiply {quantity} by {Value("multiplier")}"),
             "preventflat" => ($"prevent {Value("amount")}", $"prevent {Value("amount")} {quantity}"),
             "preventpercent" => ($"prevent {Value("percent")}%", $"prevent {Value("percent")}% of {quantity}"),
@@ -163,7 +165,7 @@ public sealed class DisplayService : IDisplayService
     private static bool Increase(ModifierData data) => data.TypeId is "increase" or "randomincrease";
     private static bool Random(ModifierData data) => data.TypeId is "randomincrease" or "randomdecrease";
     private static bool Supported(string id) => id is "increase" or "decrease" or "randomincrease" or "randomdecrease" or
-        "multiplier" or "critical" or "preventflat" or "preventpercent" or "splash" or "steal";
+        "multiplier" or "percentincrease" or "atleast" or "critical" or "preventflat" or "preventpercent" or "splash" or "steal";
     private static string Number(double value) => value.ToString("G", CultureInfo.InvariantCulture);
     private static string Range(double min, double max) => min == max ? Number(min) : $"{Number(min)}–{Number(max)}";
 }

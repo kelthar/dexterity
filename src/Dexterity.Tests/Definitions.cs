@@ -15,7 +15,7 @@ public sealed partial class AcceptanceTests
         world.ComponentTypes.Count.ShouldBe(3);
         world.Categories.Count.ShouldBe(21);
         world.Slots.Count.ShouldBe(8);
-        world.Modifiers.Count.ShouldBe(10);
+        world.Modifiers.Count.ShouldBe(12);
         world.Calculators.ShouldBeEmpty();
     }
 
@@ -30,7 +30,7 @@ public sealed partial class AcceptanceTests
         world.ComponentTypes.Count.ShouldBe(3);
         world.Categories.Count.ShouldBe(21);
         world.Slots.Count.ShouldBe(8);
-        world.Modifiers.Count.ShouldBe(10);
+        world.Modifiers.Count.ShouldBe(12);
         world.Calculators.ShouldBeEmpty();
     }
 
@@ -45,7 +45,7 @@ public sealed partial class AcceptanceTests
         world.ComponentTypes.Count.ShouldBe(3);
         world.Categories.Count.ShouldBe(21);
         world.Slots.Count.ShouldBe(8);
-        world.Modifiers.Count.ShouldBe(10);
+        world.Modifiers.Count.ShouldBe(12);
         world.Calculators.ShouldBeEmpty();
     }
 
@@ -179,7 +179,9 @@ public sealed partial class AcceptanceTests
             ("splash", new[] { "percent", "range" }),
             ("randomdecrease", new[] { "min", "max" }),
             ("critical", new[] { "chance", "multiplier" }),
-            ("decrease", new[] { "value" })
+            ("decrease", new[] { "value" }),
+            ("percentincrease", new[] { "value" }),
+            ("atleast", new[] { "value" })
         }
 
         )

@@ -27,4 +27,6 @@ public class DefaultWorldLogic : IWorldLogic
         return first.MetaData.TryGetValue("faction", out var faction) && !string.IsNullOrWhiteSpace(faction) && second.MetaData.TryGetValue("faction", out var other) &&
             string.Equals(faction, other, StringComparison.OrdinalIgnoreCase) ? RelationKind.Friends : RelationKind.Enemies;
     }
+    // Virtual so derived logic replaces it; a default interface member alone would ignore the derived method.
+    public virtual IEnumerable<int> GetAurasInRange(int targetId) => Array.Empty<int>();
 }

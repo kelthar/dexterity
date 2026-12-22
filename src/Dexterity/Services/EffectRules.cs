@@ -46,6 +46,9 @@ internal static class EffectRules
         .Select(x => x.TargetId).Distinct().Where(world.Repository.Items.ContainsKey)
         .Select(id => world.Repository.Items[id]).Where(x => x.State == ComponentState.Active).OrderBy(x => x.Id);
 
+    internal static IEnumerable<Component> Auras(World world, int targetId) => world.Logic.GetAurasInRange(targetId)
+        .Where(world.Repository.Items.ContainsKey).Select(id => world.Repository.Items[id]).Where(x => x.State == ComponentState.Active);
+
     internal static bool Matches(ModifierData data, RelationKind relation, IEnumerable<string> tags)
     {
         if (!data.EffectTypeId.HasValue)

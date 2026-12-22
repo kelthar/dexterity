@@ -14,6 +14,7 @@ The core library provides:
 - Outgoing/incoming effect calculation, explicit application and timed effects.
 - One-call Attack/Use actions.
 - JSON-serializable gameplay-state packages for save/load.
+- Auras: modifiers that reach targets in range without a relation.
 - Derived-stat calculators, tag filtering and replaceable game-world logic.
 - An in-memory repository and `Result`-based service contracts.
 
@@ -228,7 +229,8 @@ SetStat(repository, orc.Id, Strength, 8, 8);
 The default world logic considers matching non-empty factions friends, different
 factions enemies, and a component its own Self target. It calculates distance
 from optional invariant-culture `MetaData["x"]` and `MetaData["y"]` coordinates, defaulting
-missing coordinates to zero. Replace `IWorldLogic` for your game's rules.
+missing coordinates to zero. Replace `IWorldLogic` for your game's rules, including
+[auras](#auras-modifiers-from-components-in-range).
 
 ## Give a character an item and equip it
 
@@ -434,6 +436,8 @@ their `ModifierData` with `builder.Validate`.
 | `Decrease`, `Increase` | `decrease`, `increase` | `value` |
 | `RandomDecrease`, `RandomIncrease` | `randomdecrease`, `randomincrease` | `min`, `max` |
 | `Multiplier` | `multiplier` | `multiplier` |
+| `PercentIncrease` | `percentincrease` | `value` |
+| `AtLeast` | `atleast` | `value` |
 | `Critical` | `critical` | `chance`, `multiplier` |
 | `Splash` | `splash` | `range`, `percent` |
 | `PreventFlat` | `preventflat` | `amount` |
@@ -445,7 +449,46 @@ Use `world.Random` when constructing random modifiers so they share your chosen
 source. `Phase.Outgoing` builds/transforms an action; `Phase.Incoming` applies
 target-side mitigation; `Phase.StatsRecalc` adjusts effective stat maxima.
 Use scope requires Outgoing. StatsRecalc supports Increase/Decrease with Passive
-scope and no relation/tag filters. Percentages and chances use the range 0–100.
+scope and no relation/tag filters. `percent` and `chance` use the range 0–100.
+
+**Combining percentages.** `Multiplier` compounds: two ×2 modifiers give ×4.
+`PercentIncrease` adds up: two modifiers with `value` 100 give +200%, which is ×3.
+Its `value` is a percentage with no upper limit. Percentages add up within one
+phase; an Outgoing total and an Incoming total still compound.
+
+**Minimum amounts.** `AtLeast` raises an amount to a minimum magnitude and keeps its
+sign: with `value` 3, −1 becomes −3 and −5 stays −5. Several do not stack; the
+highest wins. An amount of zero stays zero. It runs after flat amounts and before
+percentages and multipliers.
+
+### Auras: modifiers from components in range
+
+An aura affects targets near it without being connected to them, such as a police
+station that raises suspicion nearby. Give the aura component `Scope.Passive`,
+`Phase.Incoming` modifiers and return its ID from `IWorldLogic.GetAurasInRange`:
+
+```csharp
+class GameLogic(World world) : DefaultWorldLogic(world)
+{
+    // Your game keeps this up to date: aura component ID -> radius.
+    public Dictionary<int, double> Radii { get; } = new();
+
+    public override IEnumerable<int> GetAurasInRange(int targetId) =>
+        Radii.Where(x => GetDistance(x.Key, targetId) <= x.Value).Select(x => x.Key);
+}
+```
+
+Assign it to `world.Logic`. The default returns no auras.
+
+- Auras apply in `Incoming`, so they also affect Attack, Use and every Tick. They do
+  not take part in Outgoing or StatsRecalc.
+- Relation and tag filters work as for other Incoming modifiers.
+- Unknown and Deleted components are ignored. A component applies once, even if it is
+  returned twice or is also connected to the target. Use one component per aura when
+  several should stack.
+- Do not call the effect service from `GetAurasInRange`: Incoming calls it again,
+  which recurses. Calculate radii beforehand and store them.
+- Packages save aura components, but not positions or radii held by your world logic.
 
 ### Timed effects
 

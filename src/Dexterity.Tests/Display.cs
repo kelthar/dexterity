@@ -24,7 +24,8 @@ public sealed class DisplayTests
         _world.Modifiers = new()
         {
             new Decrease(), new Increase(), new RandomDecrease(_random), new RandomIncrease(_random),
-            new Multiplier(), new Critical(_random), new Splash(_world), new PreventFlat(), new PreventPercent(), new Steal()
+            new Multiplier(), new Critical(_random), new Splash(_world), new PreventFlat(), new PreventPercent(), new Steal(),
+            new PercentIncrease(), new AtLeast()
         };
         _service = new DisplayService(_world, new Dictionary<int, EffectDisplayText>
         {
@@ -44,7 +45,9 @@ public sealed class DisplayTests
         { "preventflat", "Physical: prevent 3", "Physical: prevent 3 damage" },
         { "preventpercent", "Physical: prevent 50%", "Physical: prevent 50% of damage" },
         { "splash", "Physical: 50% splash, range 3", "Physical: splash 50% of damage within range 3" },
-        { "steal", "Physical: steal 50%", "Physical: restore 50% of actual damage lost by the target" }
+        { "steal", "Physical: steal 50%", "Physical: restore 50% of actual damage lost by the target" },
+        { "percentincrease", "Physical: +10%", "Physical: increase damage by 10%" },
+        { "atleast", "Physical: at least 10", "Physical: raise damage to at least 10" }
     };
 
     [Theory]
